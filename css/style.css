@@ -2307,7 +2307,7 @@ select:focus {
   margin: 0;
   padding: 12px;
   border-radius: 14px;
-  background: var(--surface-2);
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--series-2) 9%, var(--surface-2)), var(--surface-2) 70%);
   border: 1px solid var(--border);
 }
 
@@ -2353,14 +2353,22 @@ select:focus {
 .key:first-child { margin-left: 0; }
 
 .chart-svg { display: block; max-width: 100%; height: auto; }
-.ch-grid { stroke: var(--border); stroke-width: 1; }
-.ch-tick, .ch-axis, .ch-unit { fill: var(--text-muted); font-family: var(--font-body); font-size: 11.5px; }
+.ch-plot { fill: rgba(120, 170, 255, 0.035); }
+.ch-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
+.ch-grid--base { stroke-dasharray: none; stroke: color-mix(in srgb, var(--text-muted) 55%, transparent); }
+.ch-tick, .ch-axis, .ch-unit { fill: var(--text-muted); font-family: var(--font-body); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .ch-unit { font-weight: 600; }
 .ch-label { fill: var(--text); font-family: var(--font-body); font-size: 12px; }
-.ch-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ch-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ch-area { stroke: none; }
 
-.ch-playhead { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.ch-playhead { stroke: var(--text); stroke-opacity: 0.7; stroke-width: 1.2; }
 .ch-dot { stroke: var(--surface); stroke-width: 2; }
+.ch-cross { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.ch-peak { fill: none; stroke: var(--series-2); stroke-width: 2; }
+.ch-peak-label { fill: var(--text); font-family: var(--font-display); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.ch-hit { touch-action: pan-y; cursor: crosshair; }
+.ch-hit.is-scrub { cursor: ew-resize; }
 
 .play-empty { padding: 24px 0; }
 
@@ -2500,32 +2508,77 @@ select:focus {
 .tone-fail { --tone: var(--fail); }
 
 /* ------------------------------------------------------------ the scene: two vehicles and a strap */
-.sc-hill { fill: #0c1636; }
-.sc-hill--near { fill: #091230; }
-.sc-body { fill: #1b2b52; stroke: #8fb3e0; stroke-width: 2; stroke-linejoin: round; }
-.sc-rec .sc-body { fill: #24365e; }
-.sc-glass { fill: #0d1a3a; stroke: #6f8fc0; stroke-width: 1.5; }
+.scene-svg { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.scene-svg.is-grabbed { cursor: grabbing; }
+.sc-star { fill: #dbe8ff; }
+.sc-star--twinkle { animation: sc-twinkle 4.5s ease-in-out infinite; }
+@keyframes sc-twinkle { 50% { opacity: 0.15; } }
+.sc-moon { fill: #e6efff; }
+.sc-moon-cut { fill: #071030; }
+.sc-ridge { fill: none; stroke: #3d5fa8; stroke-width: 1; stroke-opacity: 0.55; }
+.sc-body { stroke: #8fb3e0; stroke-width: 2; stroke-linejoin: round; }
+.sc-shine { fill: none; stroke: #cfe2ff; stroke-width: 1.6; stroke-opacity: 0.5; stroke-linecap: round; stroke-linejoin: round; }
+.sc-glass { stroke: #6f8fc0; stroke-width: 1.5; }
+.sc-glint { fill: none; stroke: #bcd6ff; stroke-width: 2; stroke-opacity: 0.22; stroke-linecap: round; }
+.sc-seam { fill: none; stroke: #0b1430; stroke-width: 1.5; stroke-opacity: 0.8; }
+.sc-handle { fill: #8fb3e0; fill-opacity: 0.7; }
+.sc-sill { fill: #0b1228; }
 .sc-rack { fill: #6f8fc0; }
+.sc-rack-leg { stroke: #6f8fc0; stroke-width: 3; }
+.sc-head { fill: #8894b0; }
+.sc-head.is-on { fill: #ffe9a8; filter: drop-shadow(0 0 5px #ffe9a8); }
+.sc-tail { fill: #ff5d73; }
+.sc-rec .sc-tail { filter: drop-shadow(0 0 4px #ff5d73); }
+.sc-beam { pointer-events: none; }
 .sc-bar { fill: #2b3c66; stroke: #8fb3e0; stroke-width: 1.5; }
+.sc-arch { fill: #070b1c; }
 .sc-tyre { fill: #0a0f22; stroke: #2a3352; stroke-width: 3; }
-.sc-rim { fill: #3e4c72; }
-.sc-spoke { stroke: #182040; stroke-width: 3; }
-.sc-hub { fill: #c9d8f0; }
-.sc-edge { stroke: #d6b07a; stroke-width: 2.5; }
-.sc-strap { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sc-tread { fill: none; stroke: #39456e; stroke-width: 5; stroke-dasharray: 4 3.72; }
+.sc-rim { stroke: #9fb2d8; stroke-width: 1; }
+.sc-spoke { stroke: #141c38; stroke-width: 3.2; stroke-linecap: round; }
+.sc-hub { fill: #dbe6fa; }
+.sc-shadow { fill: #1d1206; fill-opacity: 0.34; }
+.sc-mound { fill: #c79c5f; stroke: #d9b684; stroke-width: 1; }
+.sc-edge { stroke: #e2c08c; stroke-width: 2; }
+.sc-dust { fill: #d8b987; }
+.sc-strap, .sc-strap-under, .sc-strap-glow, .sc-weave { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sc-strap-under { stroke: #050a1c; stroke-opacity: 0.55; }
+.sc-strap-glow { stroke-width: 15; opacity: 0; }
 .sc--strap .sc-strap { stroke: #e8e2d0; stroke-width: 6; }
-.sc--kinetic .sc-strap { stroke: #e0a83a; stroke-width: 5; stroke-dasharray: 2 1.5; }
-.sc--static .sc-strap { stroke: #7fb0de; stroke-width: 2.6; }
-.sc-lanyard { fill: none; stroke: #ff8a3d; stroke-width: 3.2; stroke-linecap: round; }
-.sc-shackle { fill: none; stroke: #c9d8f0; stroke-width: 2.5; }
+.sc--strap .sc-strap-under { stroke-width: 8.5; }
+.sc--strap .sc-weave { stroke: #8d8468; stroke-width: 1.2; stroke-linecap: butt; }
+.sc--kinetic .sc-strap { stroke: #e0a83a; stroke-width: 5.5; }
+.sc--kinetic .sc-strap-under { stroke-width: 8; }
+.sc--kinetic .sc-weave { stroke: #7a520c; stroke-width: 5.5; stroke-opacity: 0.6; stroke-linecap: butt; }
+.sc--static .sc-strap { stroke: #7fb0de; stroke-width: 2.8; }
+.sc--static .sc-strap-under { stroke-width: 5; }
+.sc--static .sc-weave { display: none; }
+.sc-lanyard { fill: none; stroke: #ff8a3d; stroke-width: 3; stroke-linecap: round; }
+.sc-lanyard-under { fill: none; stroke: #050a1c; stroke-opacity: 0.6; stroke-width: 5.4; stroke-linecap: round; }
+.sc-shackle-bow { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.sc-shackle-under { fill: none; stroke: #050a1c; stroke-width: 5; stroke-linecap: round; }
+.sc-shackle-pin { stroke: #c9d8f0; stroke-width: 3.2; stroke-linecap: round; }
+.sc-burst { pointer-events: none; opacity: 0; }
+.sc-burst line { stroke: #ffd9a0; stroke-width: 3; stroke-linecap: round; }
+.sc-hit { fill: none; stroke: transparent; stroke-width: 20; stroke-linecap: round; pointer-events: stroke; }
+.sc-hit--dot { fill: transparent; stroke: none; pointer-events: all; }
+.sc--broken { animation: sc-shake 0.36s linear; }
+@keyframes sc-shake {
+  20% { transform: translate(-3px, 1px); }
+  40% { transform: translate(3px, -1px); }
+  60% { transform: translate(-2px, 0); }
+  80% { transform: translate(1px, 1px); }
+}
+.sc-force { fill: #1a1405; font-family: var(--font-display); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .sc-tag { fill: #1a1405; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
 .sc-gear { fill: #1a1405; font-family: var(--font-body); font-size: 14px; font-weight: 600; }
 @media (max-width: 560px) {
   .sc-gear { display: none; }
   .sc-tag { font-size: 30px; }
+  .sc-force { font-size: 24px; }
 }
 .speed-table th[scope="row"] { white-space: nowrap; }
-.sc-snap { fill: var(--fail); font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.1em; }
+.sc-snap { paint-order: stroke; stroke: #060c22; stroke-width: 6px; stroke-linejoin: round; fill: var(--fail); font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.1em; }
 
 .scene-field--strap { min-width: 168px; max-width: 190px; }
 .scene-field--strap .sf-input > span { white-space: nowrap; }
@@ -2599,13 +2652,18 @@ select:focus {
 }
 
 .gauge-svg { display: block; width: 100%; max-width: 260px; margin: 0 auto; height: auto; }
-.ga-track { fill: none; stroke: color-mix(in srgb, var(--series-2) 18%, var(--surface)); stroke-width: 14; stroke-linecap: round; }
-.ga-fill { fill: none; stroke: var(--series-2); stroke-width: 14; stroke-linecap: round; }
+.ga-track { fill: none; stroke: color-mix(in srgb, var(--series-2) 13%, var(--surface)); stroke-width: 14; stroke-linecap: round; }
+.ga-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
+.ga-fill--glow { stroke-width: 16; opacity: 0.3; }
+.ga-danger { fill: none; stroke: var(--fail); stroke-width: 3; stroke-opacity: 0.75; stroke-linecap: round; }
 .ga-ticks line { stroke: var(--text-muted); stroke-width: 1.5; }
-.ga-ticks text { fill: var(--text-muted); font-family: var(--font-body); font-size: 10px; }
+.ga-ticks line.ga-minor { stroke-width: 1; stroke-opacity: 0.6; }
+.ga-ticks text { fill: var(--text-muted); font-family: var(--font-body); font-size: 10px; font-variant-numeric: tabular-nums; }
 .ga-ticks .ga-unit { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
-.ga-needle { fill: var(--text); transform-box: view-box; transform-origin: 110px 112px; transform: rotate(-90deg); }
-.ga-peak { stroke: var(--text); stroke-width: 2; transform-box: view-box; transform-origin: 110px 112px; }
+.ga-needle { fill: var(--text); transform-box: view-box; transform-origin: 110px 112px; transform: rotate(-90deg); filter: drop-shadow(0 0 4px rgba(255, 160, 90, 0.75)); }
+.ga-hub circle { fill: var(--surface-2); stroke: var(--text); stroke-width: 2; }
+.ga-hub .ga-hub-dot { fill: var(--series-2); stroke: none; }
+.ga-peak { fill: var(--text); transform-box: view-box; transform-origin: 110px 112px; }
 .ga-mark { stroke-width: 3.5; stroke-linecap: round; }
 .ga-mark.lim-mbs { stroke: var(--text); }
 .ga-mark.lim-shackle { stroke: var(--series-3); }
@@ -2643,6 +2701,9 @@ select:focus {
 .ch-dot.ch-line--strap { fill: var(--series-1); }
 .ch-dot.ch-line--kinetic { fill: var(--series-2); }
 .ch-dot.ch-line--static { fill: var(--series-4); }
+.ch-line.ch-line--glow { stroke-width: 9; stroke-opacity: 0.16; stroke-dasharray: none; }
+.ch-ring { fill: none; stroke-width: 2; }
+.ch-area-stop.ch-line--force, .ch-area-stop.ch-line--kinetic { stop-color: var(--series-2); }
 
 .key--force { border-color: var(--series-2); }
 .key--mbs { border-color: var(--text); border-top-style: dashed; }
@@ -2750,14 +2811,21 @@ select:focus {
 
 .ctl--side { flex: 1 1 340px; max-width: 520px; }
 .ctl--point .mini-field input { width: calc(4.6em + 22px); }
-.shackle-svg { display: block; width: 64px; height: 64px; }
-.sv-bow { fill: none; stroke: #c9d8f0; stroke-width: 6; stroke-linecap: round; }
-.sv-pin { fill: #8b9cc2; }
+.shackle-svg { display: block; width: 84px; height: auto; flex: none; }
+.shackle-svg.is-drag { cursor: grab; touch-action: none; }
+.shackle-svg.is-dragging { cursor: grabbing; }
+.sv-sweep { fill: color-mix(in srgb, var(--accent) 7%, transparent); }
+.sv-bow { fill: none; stroke-width: 6; stroke-linecap: round; }
+.sv-bow-under { fill: none; stroke: #050a1c; stroke-width: 9; stroke-linecap: round; }
+.sv-pin { stroke: #050a1c; stroke-width: 1; }
+.sv-thread { stroke: #050a1c; stroke-width: 1; stroke-opacity: 0.6; }
 .sv-inline { stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.sv-line { stroke: var(--series-2); stroke-width: 3; }
+.sv-line { stroke: var(--series-2); stroke-width: 3.4; stroke-linecap: round; }
 .sv-head { fill: var(--series-2); }
+.sv-grip { fill: var(--input-bg); stroke: var(--accent); stroke-width: 2; }
 .sv-arc { fill: none; stroke: var(--series-4); stroke-width: 2; }
 .sv-pull { transform-box: view-box; transform-origin: 50px 50px; transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.is-dragging .sv-pull { transition: none; }
 
 .shackles {
   list-style: none;
@@ -2856,24 +2924,42 @@ select:focus {
 .warn-line .status-icon { width: 20px; height: 20px; font-size: 0.7rem; }
 
 .so-svg { display: block; max-width: 100%; height: auto; }
-.so-zone { fill: color-mix(in srgb, var(--fail) 7%, transparent); stroke: var(--fail); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.so-veh { fill: #1b2b52; stroke: #8fb3e0; stroke-width: 1.5; }
-.so-strap { stroke: #e8e2d0; stroke-width: 3; }
+.so-zone-fill { fill: color-mix(in srgb, var(--fail) 8%, transparent); }
+.so-hatch { stroke: var(--fail); stroke-width: 1; stroke-opacity: 0.16; }
+.so-zone { fill: none; stroke: var(--fail); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.so-veh { fill: #1f3160; stroke: #8fb3e0; stroke-width: 1.5; }
+.so-cab { fill: #0d1a3a; stroke: #6f8fc0; stroke-width: 1; }
+.so-seam { stroke: #8fb3e0; stroke-width: 1; stroke-opacity: 0.5; }
+.so-strap-under { stroke: #050a1c; stroke-width: 5.5; stroke-linecap: round; }
+.so-strap { stroke: #e8e2d0; stroke-width: 3; stroke-linecap: round; }
+.so-shackle { fill: #050a1c; stroke: #c9d8f0; stroke-width: 1.5; }
 .so-lanyard { fill: none; stroke: #ff8a3d; stroke-width: 2; stroke-linecap: round; }
-.so-dim { stroke: var(--text-muted); stroke-width: 1.2; }
+.so-dim { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .so-text { fill: var(--text); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
 .so-text--muted { fill: var(--text-muted); font-weight: 400; }
 
 .vv-svg { display: block; width: 100%; max-width: 300px; height: auto; }
-.vv-tree { fill: #3d2f24; stroke: #5b4636; stroke-width: 3; }
+.vv-svg.is-drag { user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) {
+  .vv-svg.is-drag { cursor: ns-resize; }
+}
+.vv-tree { fill: #3d2f24; stroke: #6b523f; stroke-width: 3; }
+.vv-ring { fill: none; stroke: #5b4636; stroke-width: 1.2; }
 .vv-strap { stroke: #e0a83a; stroke-width: 4; stroke-linecap: round; fill: none; }
+.vv-strap-under { stroke: #050a1c; stroke-width: 7; stroke-linecap: round; fill: none; }
+.vv-stitch { stroke: #7a520c; stroke-width: 1; stroke-dasharray: 4 3; stroke-opacity: 0.8; }
 .vv-strap--wrap { stroke-width: 5; }
+.vv-strap-under.vv-strap--wrap { stroke-width: 8; }
 .vv-strap.is-over { stroke: var(--fail); }
-.vv-pull { stroke: var(--text); stroke-width: 2.4; }
+.vv-pull { stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; }
 .vv-head { fill: var(--text); }
-.vv-veh { fill: #1b2b52; stroke: #8fb3e0; stroke-width: 1.5; }
+.vv-veh { fill: #1f3160; stroke: #8fb3e0; stroke-width: 1.5; }
+.vv-glass { fill: #0d1a3a; stroke: #6f8fc0; stroke-width: 1; }
 .vv-point { fill: #c9d8f0; }
 .vv-shackle { fill: #031022; stroke: #c9d8f0; stroke-width: 2.5; }
+.vv-grip { fill: var(--input-bg); stroke: var(--accent); stroke-width: 2; }
+.vv-wedge { fill: color-mix(in srgb, var(--series-4) 16%, transparent); }
+.vv-wedge.is-over { fill: color-mix(in srgb, var(--fail) 20%, transparent); }
 .vv-arc { fill: none; stroke: var(--series-4); stroke-width: 2; }
 .vv-arc.is-over { stroke: var(--fail); }
 .vv-angle { fill: var(--series-4); font-family: var(--font-display); font-weight: 700; font-size: 17px; }

@@ -158,6 +158,29 @@
     sceneView = V.scene();
     $("scene-pic").prepend(sceneView.el);
     placeFields();
+    // drag the picture sideways to step through the snatch (a finger moving up or down still scrolls the page)
+    let grab = null;
+    sceneView.el.addEventListener("pointerdown", (e) => {
+      if (!R || R.missing) return;
+      grab = { x: e.clientX, from: play.t === null ? peakPhase() : play.t, moved: false };
+    });
+    sceneView.el.addEventListener("pointermove", (e) => {
+      if (!grab) return;
+      const dx = e.clientX - grab.x;
+      if (!grab.moved && Math.abs(dx) < 5) return;
+      if (!grab.moved) {
+        grab.moved = true;
+        sceneView.el.setPointerCapture(e.pointerId);
+        sceneView.el.classList.add("is-grabbed");
+      }
+      scrub(grab.from + (dx / sceneView.el.getBoundingClientRect().width) * 1.6);
+    });
+    const drop = () => {
+      grab = null;
+      sceneView.el.classList.remove("is-grabbed");
+    };
+    sceneView.el.addEventListener("pointerup", drop);
+    sceneView.el.addEventListener("pointercancel", drop);
 
     D.gearTypes.forEach((g) => {
       const b = el("button", { type: "button", role: "radio", class: "chip", "data-gear": g.id, "aria-checked": "false" },
@@ -222,7 +245,10 @@
     });
     $("hookBridleDeg").addEventListener("input", (e) => set({ bridleDeg: +e.target.value }));
 
-    shackleView = V.shackleView();
+    shackleView = V.shackleView((deg) => {
+      $("sideDeg").value = deg;
+      set({ sideDeg: deg });
+    });
     $("side-view").appendChild(shackleView.el);
     $("sideDeg").addEventListener("input", (e) => set({ sideDeg: +e.target.value }));
 
@@ -232,6 +258,16 @@
       $("protector-chips").appendChild(b);
     });
     $("treeDeg").addEventListener("input", (e) => set({ treeDeg: +e.target.value }));
+    // the legs in the two pictures can be dragged; the sliders follow
+    const legDrag = (pic, slider, key) => V.veeDrag($(pic), (deg) => {
+      const stepDeg = +$(slider).step || 5;
+      const v = Math.max(+$(slider).min, Math.min(+$(slider).max, Math.round(deg / stepDeg) * stepDeg));
+      if (v === numOr(S[key], -1)) return;
+      $(slider).value = v;
+      set({ [key]: v });
+    });
+    legDrag("tree-pic", "treeDeg", "treeDeg");
+    legDrag("bridle-pic", "bridleDeg", "bridleDeg");
     D.bridles.forEach((p) => {
       const b = el("button", { type: "button", role: "radio", class: "chip", "data-bridle": p.id, "aria-checked": "false" }, `SECURETECH ${p.label}`);
       b.addEventListener("click", () => set({ bridle: p.id }));
@@ -441,13 +477,16 @@
     snatchChart = V.lineChart({
       width: w, height: 210, points: pts, yUnit: "t", yFormat: (v) => U.n(v / 1000, v % 1000 ? 0.1 : 1), xLabel: "Seconds after it goes tight", labelEnds: true,
       series: [{ key: "forceKg", cls: "ch-line--force", label: "Force in strap", short: "Force" }].concat(limits.map((l) => ({ key: l.id, cls: "ch-line--" + l.type, label: l.short, short: l.tiny, flat: true }))),
+      area: "forceKg",
+      peak: { key: "forceKg", label: (p) => `peak ${t1(p.forceKg)}` },
+      onScrub: (x) => scrub(LEAD + (1 - LEAD) * (x / kin.tEnd)),
       tip: (p) => [`${U.n(p.x, 0.01)} s after it goes tight`, `Force ${t1(p.forceKg)}`, `Stretched ${U.n(p.stretchM, 0.01)} m`, `Recovery vehicle ${U.n(Math.max(p.speedKmh, 0), 0.1)} km/h${p.speedKmh < -0.05 ? " backwards" : ""}`],
       aria: "Force in the strap over time, from the moment it goes tight, against the force at which the strap, each end's shackles and any bridle or recovery points reach their ratings",
     });
     $("chart-snatch").replaceChildren(
       el("p", { class: "chart-title" }, el("span", { class: "key key--force" }), "Force in the strap", ...limits.map((l) => [el("span", { class: "key key--" + l.type }), l.short])),
       snatchChart.el);
-    $("play-slow").textContent = `The real snatch takes ${U.n(kin.tEnd, 0.01)} s, played ${Math.round((DUR * (1 - LEAD)) / 1000 / kin.tEnd)}× slower.`;
+    $("play-slow").textContent = `The real snatch takes ${U.n(kin.tEnd, 0.01)} s, played ${Math.round((DUR * (1 - LEAD)) / 1000 / kin.tEnd)}× slower. Drag the chart or the picture to step through it.`;
 
     live = {};
     const tile = (key, label) => {
@@ -497,6 +536,16 @@
       broken,
       speedText: f < LEAD ? `${R.speed} km/h →` : `${U.n(Math.max(p.speedKmh, 0), 1)} km/h`,
       gearText: `${gear.label} · ${Math.round(R.stretch * 1000) / 10}% stretch at break`,
+      forceText: broken !== null ? "" : `${t1(p.forceKg)} in the ${gear.short.toLowerCase()}`,
+      tension: p.forceKg / R.mbs,
+      dust: f < LEAD ? 1 : Math.max(0, p.speedKmh) / R.speed,
+      phase: f,
+      tips: {
+        strap: [gear.label, `${U.n(R.len, 0.1)} m long, breaks at ${t1(R.mbs)}`, `Now ${t1(p.forceKg)}, stretched ${U.n(p.stretchM, 0.01)} m`],
+        lanyard: ["Safety lanyard", "One at each end, tied to the strap. It holds a part that lets go."],
+        shackleStuck: [ENDS.stuck.name, endText("stuck")],
+        shackleRec: [ENDS.rec.name, endText("rec")],
+      },
       status: broken !== null ? "broken" : null,
     });
     placeOverlays(pos);
@@ -514,6 +563,23 @@
     setLive("speed", `${U.n(Math.max(p.speedKmh, 0), 0.1)} km/h`, p.speedKmh < -0.05 ? "being pulled back" : f < LEAD ? "taking up the slack" : "slowing as it stretches");
     setLive("energy", `${U.n(p.energyJ / 1000, 0.1)} kJ`, `of the ${U.n(kin.energyJ / 1000, 0.1)} kJ it was moving with`);
     if (snatchChart) snatchChart.setPlayhead(p.t);
+  }
+
+  // what's fitted at one end, as its tab says it
+  function endText(side) {
+    const sub = document.querySelector(`#end-tabs .end-tab[data-end="${side}"] .end-tab-sub`);
+    return sub ? sub.textContent : "";
+  }
+
+  // step to playback phase f by hand (dragging the chart or the picture)
+  function scrub(f) {
+    if (!R || R.missing) return;
+    if (play.raf) cancelAnimationFrame(play.raf);
+    play.raf = 0;
+    play.snapF = null;
+    play.t = Math.max(0, Math.min(1, f));
+    stopPlay();
+    frame(play.t);
   }
 
   function startPlay() {
@@ -667,7 +733,7 @@
     const deg = numOr(S.treeDeg, 30);
     const maxDeg = D.rule("shackle-included-angle").params.maxDeg;
     const over = deg > maxDeg;
-    $("tree-pic").replaceChildren(V.vee({ kind: "tree", deg, over }));
+    $("tree-pic").replaceChildren(V.vee({ kind: "tree", deg, over, grips: true }));
     $("tree-out").textContent = `${deg}° between the ends`;
     const pull = numOr(S.treePullKg, 0);
     const p = D.treeProtectors.find((x) => x.id === S.protector) || D.treeProtectors[D.treeProtectors.length - 1];
@@ -695,7 +761,7 @@
     const deg = numOr(S.bridleDeg, 60);
     const maxDeg = D.rule("shackle-included-angle").params.maxDeg;
     const over = deg > maxDeg;
-    $("bridle-pic").replaceChildren(V.vee({ kind: "bridle", deg, over }));
+    $("bridle-pic").replaceChildren(V.vee({ kind: "bridle", deg, over, grips: true }));
     $("bridle-out").textContent = `${deg}° between the legs`;
     const b = D.bridles.find((x) => x.id === S.bridle) || D.bridles[0];
     const pull = R.demand;
