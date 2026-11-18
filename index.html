@@ -109,6 +109,27 @@
         </div>
       </div>
 
+      <!-- 2. The snatch, moment by moment: right under the scene so the two are seen together -->
+      <div class="part" id="play-part">
+        <p class="part-label">The snatch, moment by moment</p>
+        <div class="play">
+          <figure class="gauge-box">
+            <p class="box-title">Force in the strap</p>
+            <div id="gauge"></div>
+            <figcaption><strong id="force-now">0 kg</strong><span id="force-sub">force now</span></figcaption>
+            <ul class="gauge-legend" id="gauge-legend"></ul>
+          </figure>
+          <div class="play-main">
+            <div id="chart-snatch"></div>
+            <div class="play-bar">
+              <button type="button" class="play-button" id="play">&#9654; Play the snatch</button>
+              <span class="hint play-slow" id="play-slow"></span>
+            </div>
+          </div>
+        </div>
+        <div class="readouts" id="readouts"></div>
+      </div>
+
       <div class="controls">
         <div class="ctl ctl--gear">
           <span class="ctl-label" id="gear-label">On the vehicles</span>
@@ -157,27 +178,6 @@
       </div>
 
       <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
-
-      <!-- 2. The snatch, moment by moment -->
-      <div class="part" id="play-part">
-        <p class="part-label">The snatch, moment by moment</p>
-        <div class="play">
-          <figure class="gauge-box">
-            <p class="box-title">Force in the strap</p>
-            <div id="gauge"></div>
-            <figcaption><strong id="force-now">0 kg</strong><span id="force-sub">force now</span></figcaption>
-            <ul class="gauge-legend" id="gauge-legend"></ul>
-          </figure>
-          <div class="play-main">
-            <div id="chart-snatch"></div>
-            <div class="play-bar">
-              <button type="button" class="play-button" id="play">&#9654; Play the snatch</button>
-              <span class="hint play-slow" id="play-slow"></span>
-            </div>
-          </div>
-        </div>
-        <div class="readouts" id="readouts"></div>
-      </div>
 
       <!-- 3. Strap or rope for these vehicles -->
       <div class="part" id="size-part">

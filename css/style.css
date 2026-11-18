@@ -1956,6 +1956,9 @@ select:focus {
   padding: 16px;
 }
 
+/* the snatch, moment by moment sits between the scene and the controls */
+.part + .controls { border-top: 1px solid var(--border); }
+
 /* the rope angle sits in the rope section, above the top view */
 
 .ctl-label small {
@@ -3098,7 +3101,8 @@ select:focus {
   }
 
   /* -------- the stage's parts: defined headings with a glowing rule */
-  .part {
+  .part,
+  .part + .controls {
     border-top-color: rgba(76, 201, 255, 0.14);
   }
 
