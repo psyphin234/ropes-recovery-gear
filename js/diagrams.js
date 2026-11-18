@@ -104,7 +104,7 @@
    * 0.75 scale. The stuck one sits on the left, sunk into the sand; the recovery
    * vehicle is on the right and moves (dx, in SVG units) as the snatch plays.
    * The strap is drawn to scale along its own length: its stretch shows true.
-   * Night sky, dust and the strap's glow are illustration, not data.
+   * Daytime sky, dust and the strap's glow are illustration, not data.
    */
   function scene() {
     const VW = 800;
@@ -125,34 +125,34 @@
     const PIVOT = { x: 396 * K + recTx, y: GY }; // the recovery vehicle squats about its front wheel
 
     const defs = svg("defs", null,
-      grad("sc-sky", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#040919"], [0.62, "#0b1740"], [1, "#16306a"]]),
-      radial("sc-horizon", { cx: 0.5, cy: 1, r: 0.75 }, [[0, "#4cc9ff", 0.2], [1, "#4cc9ff", 0]]),
-      radial("sc-moon", { cx: 0.5, cy: 0.5, r: 0.5 }, [[0, "#eaf2ff", 0.3], [1, "#eaf2ff", 0]]),
-      grad("sc-hill-far", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#142452"], [1, "#0a1330"]]),
-      grad("sc-hill-near", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#0e1a40"], [1, "#070e26"]]),
+      grad("sc-sky", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#3f8fd6"], [0.55, "#7fbbe8"], [1, "#d6eaf4"]]),
+      radial("sc-horizon", { cx: 0.5, cy: 1, r: 0.75 }, [[0, "#fff4dc", 0.55], [1, "#fff4dc", 0]]),
+      radial("sc-sun", { cx: 0.5, cy: 0.5, r: 0.5 }, [[0, "#fff8e0", 0.85], [0.35, "#fff1c4", 0.35], [1, "#fff1c4", 0]]),
+      grad("sc-hill-far", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#e2c596"], [1, "#d2ad78"]]),
+      grad("sc-hill-near", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#d4a76a"], [1, "#bf9157"]]),
       grad("sc-sandfill", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#c79c5f"], [0.3, "#b48a52"], [1, "#7a5a30"]]),
       svg("pattern", { id: "sc-sand", width: 48, height: 48, patternUnits: "userSpaceOnUse" },
         [10, 26, 42].map((y) => svg("path", { d: `M0 ${y} q12 -5 24 0 t24 0`, fill: "none", stroke: "#8d6a3a", "stroke-width": 1.4, "stroke-opacity": 0.55 }))),
-      grad("sc-paint-a", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#2c4279"], [0.55, "#1b2b52"], [1, "#111c3a"]]),
-      grad("sc-paint-b", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#3a5591"], [0.55, "#24365e"], [1, "#152142"]]),
-      grad("sc-glass", { x1: 0, y1: 0, x2: 1, y2: 1 }, [[0, "#1c3566"], [1, "#081228"]]),
+      grad("sc-paint-a", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#4a6fb5"], [0.55, "#2f4d8a"], [1, "#1d3262"]]),
+      grad("sc-paint-b", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#5b82c8"], [0.55, "#3a5c9e"], [1, "#233e73"]]),
+      grad("sc-glass", { x1: 0, y1: 0, x2: 1, y2: 1 }, [[0, "#a9d3f2"], [1, "#3d6596"]]),
       radial("sc-rim", { cx: 0.4, cy: 0.35, r: 0.7 }, [[0, "#7f93bd"], [1, "#2c3960"]]),
       grad("sc-beam", { x1: 0, y1: 0, x2: 1, y2: 0 }, [[0, "#ffe9a8", 0.34], [1, "#ffe9a8", 0]]),
       grad("sc-metal", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#f4f8ff"], [1, "#8b9cc2"]]),
       svg("filter", { id: "sc-blur", x: "-20%", y: "-300%", width: "140%", height: "700%" }, svg("feGaussianBlur", { stdDeviation: 5 })),
       svg("filter", { id: "sc-soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, svg("feGaussianBlur", { stdDeviation: 3 })));
 
-    const rnd = seeded(7);
-    const stars = svg("g", { class: "sc-stars" });
-    for (let i = 0; i < 54; i++) {
-      stars.appendChild(svg("circle", { cx: (rnd() * VW).toFixed(1), cy: (rnd() * 190).toFixed(1), r: (0.5 + rnd() * 0.9).toFixed(2), class: "sc-star" + (i % 4 === 0 ? " sc-star--twinkle" : ""), style: `opacity:${(0.25 + rnd() * 0.65).toFixed(2)};animation-delay:${(-rnd() * 5).toFixed(1)}s` }));
-    }
+    // a few soft clouds: overlapping puffs on a flat base
+    const cloud = (x, y, s) => svg("g", { class: "sc-cloud", transform: `translate(${x} ${y}) scale(${s})` },
+      svg("ellipse", { cx: 0, cy: 0, rx: 46, ry: 11 }),
+      svg("ellipse", { cx: -16, cy: -8, rx: 20, ry: 13 }),
+      svg("ellipse", { cx: 10, cy: -13, rx: 22, ry: 16 }),
+      svg("ellipse", { cx: 30, cy: -5, rx: 15, ry: 10 }));
     const backdrop = svg("g", null,
       svg("rect", { width: VW, height: VH, fill: "url(#sc-sky)" }),
-      stars,
-      svg("circle", { cx: 545, cy: 52, r: 44, fill: "url(#sc-moon)" }),
-      svg("circle", { cx: 545, cy: 52, r: 13, class: "sc-moon" }),
-      svg("circle", { cx: 551, cy: 47, r: 12, class: "sc-moon-cut" }),
+      svg("circle", { cx: 545, cy: 52, r: 70, fill: "url(#sc-sun)" }),
+      svg("circle", { cx: 545, cy: 52, r: 17, class: "sc-sun" }),
+      cloud(110, 62, 1), cloud(330, 34, 0.75), cloud(720, 92, 1.15), cloud(470, 128, 0.6),
       svg("rect", { y: 90, width: VW, height: 200, fill: "url(#sc-horizon)" }),
       svg("path", { d: "M0 250 Q120 200 230 232 T470 214 T800 226 L800 380 L0 380 Z", fill: "url(#sc-hill-far)" }),
       svg("path", { d: "M0 250 Q120 200 230 232 T470 214 T800 226", class: "sc-ridge" }),
@@ -167,7 +167,7 @@
       svg("ellipse", { cx: 322 * K + stuckTx, cy: GY + 3, rx: 118, ry: 7, class: "sc-shadow" }),
       mound(250 * K + stuckTx - 22, 26), mound(396 * K + stuckTx + 22, 26), mound(250 * K + stuckTx + 20, 16), mound(396 * K + stuckTx - 20, 16),
       svg("line", { x1: 0, y1: GY, x2: VW, y2: GY, class: "sc-edge" }));
-    const recV = vehicle("sc-rec", { paint: "sc-paint-b", beam: true });
+    const recV = vehicle("sc-rec", { paint: "sc-paint-b" });
     recV.el.setAttribute("transform", `translate(${recTx} ${recTy}) scale(${K})`);
     const recShadow = svg("ellipse", { cx: 322 * K + recTx, cy: GY + 3, rx: 112, ry: 6, class: "sc-shadow" });
     const rec = svg("g", { class: "sc-recg" }, recV.el);

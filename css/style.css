@@ -1838,7 +1838,7 @@ select:focus {
 /* ------------------------------------------------------------ scene */
 .scene {
   position: relative;
-  background: #060c22;
+  background: #7fbbe8;
 }
 
 .scene-pic {
@@ -2513,12 +2513,9 @@ select:focus {
 /* ------------------------------------------------------------ the scene: two vehicles and a strap */
 .scene-svg { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .scene-svg.is-grabbed { cursor: grabbing; }
-.sc-star { fill: #dbe8ff; }
-.sc-star--twinkle { animation: sc-twinkle 4.5s ease-in-out infinite; }
-@keyframes sc-twinkle { 50% { opacity: 0.15; } }
-.sc-moon { fill: #e6efff; }
-.sc-moon-cut { fill: #071030; }
-.sc-ridge { fill: none; stroke: #3d5fa8; stroke-width: 1; stroke-opacity: 0.55; }
+.sc-sun { fill: #fffbea; }
+.sc-cloud ellipse { fill: #ffffff; fill-opacity: 0.82; }
+.sc-ridge { fill: none; stroke: #f3dfb8; stroke-width: 1.2; stroke-opacity: 0.8; }
 .sc-body { stroke: #8fb3e0; stroke-width: 2; stroke-linejoin: round; }
 .sc-shine { fill: none; stroke: #cfe2ff; stroke-width: 1.6; stroke-opacity: 0.5; stroke-linecap: round; stroke-linejoin: round; }
 .sc-glass { stroke: #6f8fc0; stroke-width: 1.5; }
@@ -3056,6 +3053,71 @@ select:focus {
 .rg-key-you { display: inline-block; width: 3px; height: 14px; margin-right: 8px; background: var(--text); border-radius: 2px; }
 .rg-legend { margin-top: 6px; }
 .speed-hint { margin: 4px 0 0; }
+
+/* ------------------------------------------------------------ fold-outs: the extra sections start closed,
+   so the page leads with the snatch, the inputs and the verdict */
+.fold > summary.part-label {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 0;
+  padding-right: 32px;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: translateY(-75%) rotate(45deg);
+  transition: transform 0.2s;
+}
+.fold[open] > summary::after { transform: translateY(-25%) rotate(-135deg); }
+.fold[open] > summary.part-label { margin-bottom: 12px; }
+.fold:not([open]) > summary.part-label { border-bottom: 0; padding-bottom: 0; }
+.fold > summary:hover .fold-title { color: var(--accent); }
+.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.fold-hint {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  text-shadow: none;
+}
+
+/* small fold-outs for the explanation under the verdict and the live figures */
+.mini-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.mini-fold > summary::-webkit-details-marker { display: none; }
+.mini-fold > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.mini-fold[open] > summary::before { transform: rotate(45deg); }
+.mini-fold > p { margin: 6px 0 0; }
+.verdict-sub > p { margin: 0 0 6px; }
 
 /* ------------------------------------------------------------ deep space finish
    Screen only, so the print sheet keeps its plain light layout. The same finish

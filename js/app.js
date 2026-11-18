@@ -139,7 +139,23 @@
   }
 
   // ------------------------------------------------------------ build once
+  // Small fold-outs inside parts that are redrawn on every change: they remember whether they're open
+  const miniOpen = {};
+  function miniFold(key, cls, summary, ...content) {
+    const d = el("details", { class: "mini-fold " + cls, open: !!miniOpen[key] }, el("summary", null, summary), ...content);
+    d.addEventListener("toggle", () => { miniOpen[key] = d.open; });
+    return d;
+  }
+
   function build() {
+    // the extra sections start folded. Charts in a folded section can't measure their width, so draw them again on opening
+    document.querySelectorAll("details.fold").forEach((d) => d.addEventListener("toggle", () => { if (d.open) update(); }));
+    window.addEventListener("beforeprint", () => {
+      miniOpen.verdict = miniOpen.readouts = true;
+      document.querySelectorAll("details").forEach((d) => { d.open = true; });
+      update();
+    });
+
     D.scenarios.forEach((sc) => {
       const b = el("button", { type: "button", class: "try-chip" }, sc.label);
       b.addEventListener("click", () => {
@@ -442,9 +458,9 @@
         el("span", { class: "bal-tick", style: `left:${pc(l.loadKg)}%`, title: `Load on it ${t1(l.loadKg)}` })),
       el("strong", { class: "bal-val" }, el("span", { class: "bal-ok tone-" + (l.ok ? "pass" : "fail") }, U.statusIcon(l.ok ? "pass" : "fail")), t1(l.kg)))));
 
-    const sub = el("p", { class: "verdict-sub" },
-      `The ${t1(R.recv)} recovery vehicle at ${speed} km/h carries ${U.n(kin.energyJ / 1000, 0.1)} kJ. The ${gear.short.toLowerCase()} (${U.n(R.len, 0.1)} m, ${Math.round(R.stretch * 1000) / 10}% stretch at break) soaks it up as stretch and gives it back as pull. This is worked out with the stuck vehicle held still, which is the hardest case. It's a calculation, not a measurement, so a real snatch peaks lower. SECURETECH suggests 18 km/h for two vehicles of similar mass. The line on each bar is the load on that part at the peak.`,
-      el("strong", { class: "verdict-warn" }, " For information only: whatever this says, judge the recovery on the scene."));
+    const sub = el("div", { class: "verdict-sub" },
+      el("p", null, el("strong", { class: "verdict-warn" }, "For information only: whatever this says, judge the recovery on the scene.")),
+      miniFold("verdict", "", "How this is worked out", el("p", null, `The ${t1(R.recv)} recovery vehicle at ${speed} km/h carries ${U.n(kin.energyJ / 1000, 0.1)} kJ. The ${gear.short.toLowerCase()} (${U.n(R.len, 0.1)} m, ${Math.round(R.stretch * 1000) / 10}% stretch at break) soaks it up as stretch and gives it back as pull. This is worked out with the stuck vehicle held still, which is the hardest case. It's a calculation, not a measurement, so a real snatch peaks lower. SECURETECH suggests 18 km/h for two vehicles of similar mass. The line on each bar is the load on that part at the peak.`)));
 
     let fixEl = null;
     if (fix && fix.patch) {
@@ -498,9 +514,9 @@
       tile("stretch", "Stretch now"),
       tile("speed", "Recovery vehicle"),
       tile("energy", "Energy in the strap"),
-      el("p", { class: "readout-note" }, kin.breaks
+      miniFold("readouts", "readout-note", "What these figures show", el("p", null, kin.breaks
         ? `The ${R.gear.short.toLowerCase()} reaches its breaking strength ${U.n(kin.tPeak, 0.01)} s after it goes tight, with the recovery vehicle still moving: it would snap and let go of ${U.n(kin.breakEnergyJ / 1000, 0.1)} kJ at once. That's what the safety lanyards at both ends are for.`
-        : `If the stuck vehicle doesn't budge, the stretch peaks ${U.n(kin.tPeak, 0.01)} s after it goes tight, with the recovery vehicle stopped, then pulls it back. In a real snatch the stuck vehicle starts to move and the peak is lower.`));
+        : `If the stuck vehicle doesn't budge, the stretch peaks ${U.n(kin.tPeak, 0.01)} s after it goes tight, with the recovery vehicle stopped, then pulls it back. In a real snatch the stuck vehicle starts to move and the peak is lower.`)));
     if (!play.raf) frame(play.t === null ? peakPhase() : play.t);
   }
 

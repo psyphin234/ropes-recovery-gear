@@ -183,20 +183,20 @@
       <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
 
       <!-- 3. Strap or rope for these vehicles -->
-      <div class="part" id="size-part">
-        <p class="part-label">Strap or rope for the stuck vehicle</p>
+      <details class="part fold" id="size-part">
+        <summary class="part-label"><span class="fold-title">Strap or rope for the stuck vehicle</span><small class="fold-hint">what strength suits it, and strap, rope and pull strap compared</small></summary>
         <div id="sizes"></div>
-      </div>
+      </details>
 
       <!-- 4. Shackles: the rules (the shackle pickers sit with the other inputs, above the verdict) -->
-      <div class="part" id="shackle-part">
-        <p class="part-label">Shackles: what to know</p>
+      <details class="part fold" id="shackle-part">
+        <summary class="part-label"><span class="fold-title">Shackles: what to know</span><small class="fold-hint">five rules, with their sources</small></summary>
         <div id="shackle-notes"></div>
-      </div>
+      </details>
 
       <!-- 5. Safety straps: three different jobs -->
-      <div class="part" id="safety-part">
-        <p class="part-label">Safety straps: three different jobs</p>
+      <details class="part fold" id="safety-part">
+        <summary class="part-label"><span class="fold-title">Safety straps: three different jobs</span><small class="fold-hint">safety lanyard, tree protector and bridle</small></summary>
         <p class="hint part-intro">A safety lanyard, a tree protector and a bridle all look like short straps or ropes, but each does a different job and is rated differently. Don't swap one for another.</p>
         <div class="jobs">
           <section class="job" id="job-lanyard" aria-labelledby="job-lanyard-title">
@@ -231,9 +231,12 @@
             <div class="job-body" id="bridle-body"></div>
           </section>
         </div>
-      </div>
+      </details>
 
-      <div id="stage-sources"></div>
+      <details class="part fold fold--sources" id="sources-part">
+        <summary class="part-label"><span class="fold-title">Sources</span><small class="fold-hint">for every figure above</small></summary>
+        <div id="stage-sources"></div>
+      </details>
     </div>
 
     <aside id="disclaimer" class="disclaimer" aria-labelledby="disclaimer-title">
