@@ -1957,7 +1957,7 @@ select:focus {
 }
 
 /* the snatch, moment by moment sits between the scene and the controls */
-.part + .controls { border-top: 1px solid var(--border); }
+.scene-row + .controls { border-top: 1px solid var(--border); }
 
 /* the rope angle sits in the rope section, above the top view */
 
@@ -2654,6 +2654,31 @@ select:focus {
   .play { grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
 }
 
+/* wide screens: the dial and the live figures beside the picture, the chart under it,
+   so everything that moves is on screen together while the snatch plays */
+@media (min-width: 1060px) {
+  .scene-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "scene label"
+      "scene gauge"
+      "chart readouts";
+  }
+  .scene-row > .scene { grid-area: scene; align-self: start; }
+  .scene-row > #play-part,
+  .scene-row .play { display: contents; }
+  .scene-row .part-label { grid-area: label; margin: 0; padding: 14px 16px 10px; }
+  .scene-row .gauge-box { grid-area: gauge; align-self: start; margin: 0 16px; padding: 10px 12px; }
+  .scene-row .gauge-svg { max-width: 220px; }
+  .scene-row .gauge-box figcaption strong { font-size: 1.7rem; }
+  .scene-row .play-main { grid-area: chart; padding: 14px 16px 16px; }
+  .scene-row .readouts { grid-area: readouts; align-self: start; grid-template-columns: 1fr 1fr; gap: 12px 6px; margin: 14px 16px 16px; }
+  .scene-row .readout { padding: 2px 8px; }
+  .scene-row .readout-value { font-size: 1.3rem; }
+}
+
 .gauge-svg { display: block; width: 100%; max-width: 260px; margin: 0 auto; height: auto; }
 .ga-track { fill: none; stroke: color-mix(in srgb, var(--series-2) 13%, var(--surface)); stroke-width: 14; stroke-linecap: round; }
 .ga-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
@@ -3102,7 +3127,7 @@ select:focus {
 
   /* -------- the stage's parts: defined headings with a glowing rule */
   .part,
-  .part + .controls {
+  .scene-row + .controls {
     border-top-color: rgba(76, 201, 255, 0.14);
   }
 
